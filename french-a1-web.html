@@ -1,0 +1,494 @@
+<style>
+  :root{
+    --bleu:#1c3f95;
+    --bleu-clair:#e8eefc;
+    --rouge:#d8354a;
+    --rouge-clair:#fdecef;
+    --ink:#1d2433;
+    --ink-soft:#5a6478;
+    --paper:#fbfaf7;
+    --card:#ffffff;
+    --line:#e7e4dc;
+    --accent:#c8a34b;
+    --ok:#2f8f6b;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 18px 80px;}
+
+  /* ---- header ---- */
+  header{
+    background:linear-gradient(135deg,var(--bleu) 0%,#28489e 55%,var(--rouge) 160%);
+    color:#fff;
+    padding:38px 18px 34px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  header .flag{
+    display:inline-flex;border-radius:6px;overflow:hidden;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);margin-bottom:14px;
+  }
+  header .flag span{width:22px;height:34px;display:block;}
+  header h1{margin:0;font-size:27px;letter-spacing:.5px;}
+  header .sub{margin:8px auto 0;max-width:520px;opacity:.92;font-size:14.5px;}
+  header .lvl{
+    display:inline-block;margin-top:14px;background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.35);border-radius:999px;
+    padding:4px 14px;font-size:12.5px;letter-spacing:1px;
+  }
+
+  .tip{
+    background:var(--bleu-clair);border:1px solid #d3ddf7;color:var(--bleu);
+    border-radius:14px;padding:14px 16px;margin:22px 0 8px;font-size:13.5px;
+  }
+  .tip b{color:var(--rouge);}
+
+  .section-label{
+    font-size:12px;letter-spacing:2px;color:var(--ink-soft);
+    text-transform:uppercase;margin:30px 4px 12px;font-weight:700;
+  }
+
+  /* ---- cards ---- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:12px 0;overflow:hidden;
+    box-shadow:0 1px 2px rgba(30,40,60,.03);
+    transition:box-shadow .2s,border-color .2s;
+  }
+  .card.open{box-shadow:0 8px 26px rgba(28,63,149,.10);border-color:#cdd8f2;}
+  .card > button.head{
+    all:unset;display:flex;align-items:center;gap:14px;width:100%;
+    padding:16px 18px;cursor:pointer;box-sizing:border-box;
+  }
+  .card > button.head:focus-visible{outline:2px solid var(--bleu);outline-offset:-2px;}
+  .emoji{
+    font-size:22px;width:44px;height:44px;flex:none;border-radius:12px;
+    display:grid;place-items:center;background:var(--bleu-clair);
+  }
+  .htxt{flex:1;min-width:0;}
+  .htxt .fr{font-size:17px;font-weight:700;color:var(--ink);}
+  .htxt .zh{font-size:13px;color:var(--ink-soft);margin-top:1px;}
+  .chev{flex:none;color:var(--ink-soft);transition:transform .25s;font-size:20px;}
+  .card.open .chev{transform:rotate(90deg);color:var(--bleu);}
+
+  .body{
+    max-height:0;overflow:hidden;
+    transition:max-height .35s ease;
+  }
+  .body-inner{padding:2px 18px 20px;border-top:1px solid var(--line);}
+
+  .lead{font-size:14.5px;color:var(--ink-soft);margin:14px 0 6px;}
+
+  /* conjugation table */
+  table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:15px;}
+  table.conj td{padding:9px 10px;border-bottom:1px solid #f0eee8;}
+  table.conj tr:last-child td{border-bottom:none;}
+  table.conj td.pron{color:var(--bleu);font-weight:700;white-space:nowrap;width:34%;}
+  table.conj td.verb{font-weight:600;}
+  table.conj td.gloss{color:var(--ink-soft);font-size:13px;text-align:right;}
+  table.conj tr:hover td{background:#faf9f5;}
+
+  .pair{
+    display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;
+  }
+  .chip{
+    background:var(--rouge-clair);color:var(--rouge);border:1px solid #f6d2d9;
+    border-radius:10px;padding:6px 11px;font-size:13.5px;font-weight:600;
+  }
+  .chip b{color:var(--bleu);}
+
+  /* examples */
+  .ex{
+    background:#f8f7f2;border-left:3px solid var(--accent);
+    border-radius:0 10px 10px 0;padding:11px 14px;margin:9px 0;
+  }
+  .ex .f{font-size:15.5px;font-weight:600;color:var(--ink);}
+  .ex .t{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .ex .f .hl{color:var(--rouge);}
+
+  .warn{
+    background:#fef6e0;border:1px solid #f3e1af;
+    border-radius:12px;padding:12px 14px;margin:14px 0 2px;font-size:13.5px;
+    color:#7a5a12;
+  }
+  .warn b{color:#b5480f;}
+  .warn .subttl{display:block;font-weight:800;margin-bottom:4px;color:#8a5a0f;}
+
+  .note{font-size:13px;color:var(--ink-soft);margin:10px 0 0;}
+  .k{background:var(--bleu-clair);color:var(--bleu);border-radius:6px;padding:1px 6px;font-weight:700;font-size:13px;}
+
+  footer{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:40px;}
+  footer .fl{color:var(--rouge);}
+
+  /* controls */
+  .controls{display:flex;gap:10px;justify-content:center;margin:18px 0 0;}
+  .controls button{
+    all:unset;cursor:pointer;font-size:13px;color:var(--bleu);font-weight:600;
+    border:1px solid #cdd8f2;border-radius:999px;padding:6px 16px;background:#fff;
+  }
+  .controls button:hover{background:var(--bleu-clair);}
+  .controls button:focus-visible{outline:2px solid var(--bleu);outline-offset:2px;}
+
+  @media(max-width:520px){
+    header h1{font-size:22px;}
+    table.conj td.gloss{display:none;}
+    .htxt .fr{font-size:16px;}
+  }
+</style>
+
+<header>
+  <div class="flag"><span style="background:#1c3f95"></span><span style="background:#fff"></span><span style="background:#d8354a"></span></div>
+  <h1>零基础学法语</h1>
+  <div class="sub">代词、阴阳性、动词变位一次看懂。点开每个主题，里面有对照表、例句和「容易混淆」提示。</div>
+  <div class="lvl">NIVEAU A1 · 入门</div>
+</header>
+
+<div class="wrap">
+
+  <div class="tip">👋 <b>怎么用：</b>下面每张卡片是一个主题，<b>点一下标题</b>就会展开。重点看蓝色的<b>人称代词</b>和它对应的动词形式，比如 <span class="k">je suis</span> ↔ <span class="k">tu es</span>。</div>
+
+  <div class="controls">
+    <button id="openAll">全部展开</button>
+    <button id="closeAll">全部收起</button>
+  </div>
+
+  <!-- ============ 基础：代词 & 阴阳性 ============ -->
+  <div class="section-label">🧱 地基篇 · 代词和阴阳性</div>
+
+  <!-- 1. 主语人称代词 -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">🙋</span>
+      <span class="htxt"><span class="fr">Les pronoms sujets</span><span class="zh">主语人称代词 · 谁在做动作</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">法语的动词要跟着「谁」变化，所以先记住这 6 组人称代词。它们是所有动词变位的「主语」。</p>
+      <table class="conj">
+        <tr><td class="pron">je</td><td class="verb">我</td><td class="gloss">遇到元音变 j’（j’ai 我有）</td></tr>
+        <tr><td class="pron">tu</td><td class="verb">你</td><td class="gloss">熟人、朋友、家人</td></tr>
+        <tr><td class="pron">il / elle / on</td><td class="verb">他 / 她 / 我们(口语)</td><td class="gloss">on 口语里常代替 nous</td></tr>
+        <tr><td class="pron">nous</td><td class="verb">我们</td><td class="gloss">正式的「我们」</td></tr>
+        <tr><td class="pron">vous</td><td class="verb">您 / 你们</td><td class="gloss">尊称，或人数 &gt;1</td></tr>
+        <tr><td class="pron">ils / elles</td><td class="verb">他们 / 她们</td><td class="gloss">全女性用 elles</td></tr>
+      </table>
+      <div class="pair">
+        <span class="chip">tu = 你（亲近）</span>
+        <span class="chip">vous = 您（礼貌）</span>
+      </div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · <b>tu</b> 对朋友家人；<b>vous</b> 对陌生人、长辈、老师、店员（更安全）。<br>
+        · <b>ils</b> 用于男性群体或「男女混合」；只有全是女性才用 <b>elles</b>。<br>
+        · <b>on</b> 动词变位跟 il/elle 一样（第三人称单数），别用成复数。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 2. 阴阳性 & 冠词 -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">⚥</span>
+      <span class="htxt"><span class="fr">Le genre &amp; les articles</span><span class="zh">阴阳性与冠词 · le / la / un / une</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">法语每个名词都有「性别」：阳性（masculin）或阴性（féminin）。名词前面的冠词也要跟着变。</p>
+      <table class="conj">
+        <tr><td class="pron">le / un</td><td class="verb">阳性名词</td><td class="gloss">le livre 那本书 / un livre 一本书</td></tr>
+        <tr><td class="pron">la / une</td><td class="verb">阴性名词</td><td class="gloss">la table 那张桌子 / une table 一张桌子</td></tr>
+        <tr><td class="pron">l’</td><td class="verb">元音开头</td><td class="gloss">l’ami 朋友 / l’école 学校</td></tr>
+        <tr><td class="pron">les / des</td><td class="verb">复数（不分阴阳）</td><td class="gloss">les livres 那些书 / des amis 一些朋友</td></tr>
+      </table>
+      <p class="lead" style="margin-top:14px">📌 一点小规律（有例外，但先记着）：</p>
+      <div class="pair">
+        <span class="chip">-e 结尾 → 常阴性</span>
+        <span class="chip">-tion / -té → 阴性</span>
+        <span class="chip">-age / -ment → 常阳性</span>
+      </div>
+      <div class="ex"><div class="f"><span class="hl">une</span> voiture rouge</div><div class="t">一辆红色的车（voiture 阴性）</div></div>
+      <div class="ex"><div class="f"><span class="hl">un</span> café noir</div><div class="t">一杯黑咖啡（café 阳性）</div></div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · 性别<b>要和名词一起背</b>！不是「东西本身」有性别，比如 la table（桌子是阴性）纯属约定。<br>
+        · <b>un/une</b> = 「一个」（第一次提到）；<b>le/la</b> = 「那个」（特指、已知）。<br>
+        · 遇到元音或哑音 h，le/la 都缩成 <b>l’</b>：l’eau（水）、l’homme（男人）。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ============ 核心动词 ============ -->
+  <div class="section-label">🔑 核心篇 · 最重要的三个动词</div>
+
+  <!-- 3. être -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">🟦</span>
+      <span class="htxt"><span class="fr">être — 是 / 在</span><span class="zh">je suis, tu es… 万能系动词</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">最重要的动词，相当于英语 "to be"。介绍身份、状态、国籍、职业都用它。变位很不规则，直接背下来。</p>
+      <table class="conj">
+        <tr><td class="pron">je</td><td class="verb">suis</td><td class="gloss">我是</td></tr>
+        <tr><td class="pron">tu</td><td class="verb">es</td><td class="gloss">你是</td></tr>
+        <tr><td class="pron">il / elle / on</td><td class="verb">est</td><td class="gloss">他/她是</td></tr>
+        <tr><td class="pron">nous</td><td class="verb">sommes</td><td class="gloss">我们是</td></tr>
+        <tr><td class="pron">vous</td><td class="verb">êtes</td><td class="gloss">您/你们是</td></tr>
+        <tr><td class="pron">ils / elles</td><td class="verb">sont</td><td class="gloss">他们/她们是</td></tr>
+      </table>
+      <div class="ex"><div class="f">Je <span class="hl">suis</span> chinois.</div><div class="t">我是中国人。（说话人是男性；女性说 chinoise）</div></div>
+      <div class="ex"><div class="f">Tu <span class="hl">es</span> étudiant ?</div><div class="t">你是学生吗？</div></div>
+      <div class="ex"><div class="f">Elle <span class="hl">est</span> française.</div><div class="t">她是法国人。</div></div>
+      <div class="ex"><div class="f">Nous <span class="hl">sommes</span> à Paris.</div><div class="t">我们在巴黎。（être 也表示「在某地」）</div></div>
+      <div class="ex"><div class="f">Vous <span class="hl">êtes</span> prêt ?</div><div class="t">您准备好了吗？</div></div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · <b>je suis</b> 和 <b>tu es</b> 别搞反：suis 只配 je，es 只配 tu。<br>
+        · <b>il est</b>（他是）读起来像 "ilé"，注意和 <b>ils sont</b>（他们是）区分。<br>
+        · 表达职业时通常不加冠词：Je suis <b>professeur</b>.（我是老师，不说 un professeur）。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 4. avoir -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">🟨</span>
+      <span class="htxt"><span class="fr">avoir — 有</span><span class="zh">j’ai, tu as… 表示拥有 / 年龄</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">第二重要的动词，相当于 "to have"。表示「拥有」，还用来说<b>年龄</b>和很多固定表达（饿、渴、热…）。</p>
+      <table class="conj">
+        <tr><td class="pron">j’</td><td class="verb">ai</td><td class="gloss">我有（je 缩成 j’）</td></tr>
+        <tr><td class="pron">tu</td><td class="verb">as</td><td class="gloss">你有</td></tr>
+        <tr><td class="pron">il / elle / on</td><td class="verb">a</td><td class="gloss">他/她有</td></tr>
+        <tr><td class="pron">nous</td><td class="verb">avons</td><td class="gloss">我们有</td></tr>
+        <tr><td class="pron">vous</td><td class="verb">avez</td><td class="gloss">您/你们有</td></tr>
+        <tr><td class="pron">ils / elles</td><td class="verb">ont</td><td class="gloss">他们/她们有</td></tr>
+      </table>
+      <div class="ex"><div class="f">J’<span class="hl">ai</span> vingt ans.</div><div class="t">我 20 岁。（年龄用 avoir，不是 être！）</div></div>
+      <div class="ex"><div class="f">Tu <span class="hl">as</span> un stylo ?</div><div class="t">你有一支笔吗？</div></div>
+      <div class="ex"><div class="f">Elle <span class="hl">a</span> faim.</div><div class="t">她饿了。（avoir faim = 饿）</div></div>
+      <div class="ex"><div class="f">Nous <span class="hl">avons</span> deux chats.</div><div class="t">我们有两只猫。</div></div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · 说年龄用 <b>avoir</b>：J’ai 20 ans（✅）；不是 Je suis 20 ans（❌）。<br>
+        · <b>ils ont</b>（他们有）vs <b>ils sont</b>（他们是）：ont=有 / sont=是，只差一个字母，别弄混。<br>
+        · <b>on a</b>（我们有）≈ nous avons，口语超常用。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 5. aller -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">🟥</span>
+      <span class="htxt"><span class="fr">aller — 去</span><span class="zh">je vais, tu vas… 移动 &amp; 近将来</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">表示「去某地」，也是问候语 "Ça va ?" 的来源。还能 <b>aller + 动词原形</b> 表示「马上要做某事」。</p>
+      <table class="conj">
+        <tr><td class="pron">je</td><td class="verb">vais</td><td class="gloss">我去</td></tr>
+        <tr><td class="pron">tu</td><td class="verb">vas</td><td class="gloss">你去</td></tr>
+        <tr><td class="pron">il / elle / on</td><td class="verb">va</td><td class="gloss">他/她去</td></tr>
+        <tr><td class="pron">nous</td><td class="verb">allons</td><td class="gloss">我们去</td></tr>
+        <tr><td class="pron">vous</td><td class="verb">allez</td><td class="gloss">您/你们去</td></tr>
+        <tr><td class="pron">ils / elles</td><td class="verb">vont</td><td class="gloss">他们/她们去</td></tr>
+      </table>
+      <div class="ex"><div class="f">Je <span class="hl">vais</span> à l’école.</div><div class="t">我去学校。</div></div>
+      <div class="ex"><div class="f">Comment ça <span class="hl">va</span> ? — Ça <span class="hl">va</span> bien !</div><div class="t">你好吗？—— 我很好！</div></div>
+      <div class="ex"><div class="f">On <span class="hl">va</span> manger.</div><div class="t">我们要去吃饭 / 我们马上吃饭。（近将来）</div></div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · <b>à + le = au</b>，<b>à + les = aux</b>：Je vais <b>au</b> cinéma（去电影院）、aux toilettes。<br>
+        · aller 表「去」，但 <b>Ça va</b> 是固定问候，别直译成「它去」。<br>
+        · 近将来：<b>Je vais partir</b>（我要走了）= aller + 原形，超实用。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ============ 进阶 ============ -->
+  <div class="section-label">🌱 拓展篇 · 说出完整句子</div>
+
+  <!-- 6. -er 动词 -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">🗣️</span>
+      <span class="htxt"><span class="fr">Les verbes en -er</span><span class="zh">规则动词 · parler / aimer / habiter</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">法语 90% 的动词以 <b>-er</b> 结尾，而且变位<b>完全规则</b>！学会一个（parler 说话），就会几百个。方法：去掉 -er，加下面的词尾。</p>
+      <table class="conj">
+        <tr><td class="pron">je</td><td class="verb">parl<span style="color:var(--rouge)">e</span></td><td class="gloss">我说</td></tr>
+        <tr><td class="pron">tu</td><td class="verb">parl<span style="color:var(--rouge)">es</span></td><td class="gloss">你说</td></tr>
+        <tr><td class="pron">il / elle / on</td><td class="verb">parl<span style="color:var(--rouge)">e</span></td><td class="gloss">他/她说</td></tr>
+        <tr><td class="pron">nous</td><td class="verb">parl<span style="color:var(--rouge)">ons</span></td><td class="gloss">我们说</td></tr>
+        <tr><td class="pron">vous</td><td class="verb">parl<span style="color:var(--rouge)">ez</span></td><td class="gloss">您/你们说</td></tr>
+        <tr><td class="pron">ils / elles</td><td class="verb">parl<span style="color:var(--rouge)">ent</span></td><td class="gloss">他们/她们说</td></tr>
+      </table>
+      <div class="ex"><div class="f">Je <span class="hl">parle</span> un peu français.</div><div class="t">我会说一点法语。</div></div>
+      <div class="ex"><div class="f">Tu <span class="hl">aimes</span> le café ?</div><div class="t">你喜欢咖啡吗？（aimer 喜欢）</div></div>
+      <div class="ex"><div class="f">Nous <span class="hl">habitons</span> à Lyon.</div><div class="t">我们住在里昂。（habiter 居住）</div></div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · 词尾 <b>-e / -es / -ent</b> 几乎<b>不发音</b>！parle、parles、parlent 听起来一模一样，靠代词区分。<br>
+        · 只有 <b>nous (-ons)</b> 和 <b>vous (-ez)</b> 的词尾发音不同。<br>
+        · 特例：<b>aller</b>（去）虽然像 -er，但它其实不规则，见上一张卡片。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 7. 形容词配合 -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">🎨</span>
+      <span class="htxt"><span class="fr">L’accord des adjectifs</span><span class="zh">形容词的性数配合</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">形容词要跟着名词的<b>阴阳性</b>和<b>单复数</b>变化。基本规则：阴性 +e，复数 +s。</p>
+      <table class="conj">
+        <tr><td class="pron">阳性单数</td><td class="verb">petit</td><td class="gloss">un petit chien 一只小狗</td></tr>
+        <tr><td class="pron">阴性单数</td><td class="verb">petit<span style="color:var(--rouge)">e</span></td><td class="gloss">une petite maison 一座小房子</td></tr>
+        <tr><td class="pron">阳性复数</td><td class="verb">petit<span style="color:var(--rouge)">s</span></td><td class="gloss">des petits chiens</td></tr>
+        <tr><td class="pron">阴性复数</td><td class="verb">petit<span style="color:var(--rouge)">es</span></td><td class="gloss">des petites maisons</td></tr>
+      </table>
+      <div class="pair">
+        <span class="chip">grand → <b>grande</b></span>
+        <span class="chip">content → <b>contente</b></span>
+        <span class="chip">français → <b>française</b></span>
+      </div>
+      <div class="ex"><div class="f">Il est <span class="hl">grand</span>. / Elle est <span class="hl">grande</span>.</div><div class="t">他很高。/ 她很高。</div></div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · 已经以 <b>-e</b> 结尾的形容词，阴性<b>不变</b>：rouge、jeune、facile（un livre rouge / une voiture rouge）。<br>
+        · 颜色、大小等形容词大多放在<b>名词后面</b>：une voiture <b>rouge</b>（不是 rouge voiture）。<br>
+        · 少数常用词放前面：<b>petit, grand, beau, bon, joli</b>（un beau jardin 一个漂亮花园）。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 8. 物主形容词 -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">🔑</span>
+      <span class="htxt"><span class="fr">Les adjectifs possessifs</span><span class="zh">物主形容词 · 我的 / 你的</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">「我的、你的、他的」也要跟着后面<b>名词</b>的性和数变化（不是跟着「拥有者」哦）。</p>
+      <table class="conj">
+        <tr><td class="pron">我的</td><td class="verb">mon / ma / mes</td><td class="gloss">mon père · ma mère · mes amis</td></tr>
+        <tr><td class="pron">你的</td><td class="verb">ton / ta / tes</td><td class="gloss">ton livre · ta sœur · tes clés</td></tr>
+        <tr><td class="pron">他/她的</td><td class="verb">son / sa / ses</td><td class="gloss">son chat · sa maison · ses parents</td></tr>
+        <tr><td class="pron">我们的</td><td class="verb">notre / nos</td><td class="gloss">notre école · nos amis</td></tr>
+        <tr><td class="pron">你们/您的</td><td class="verb">votre / vos</td><td class="gloss">votre ville · vos idées</td></tr>
+        <tr><td class="pron">他们的</td><td class="verb">leur / leurs</td><td class="gloss">leur maison · leurs enfants</td></tr>
+      </table>
+      <div class="ex"><div class="f"><span class="hl">Mon</span> frère et <span class="hl">ma</span> sœur.</div><div class="t">我哥哥和我姐姐。（frère 阳性→mon；sœur 阴性→ma）</div></div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · <b>son / sa</b> 是「他的」还是「她的」？—— 法语不区分！看的是<b>后面的名词</b>：sa voiture 可以是「他的车」也可以是「她的车」。<br>
+        · 阴性名词若以<b>元音开头</b>，也用 mon/ton/son：<b>mon</b> amie（我的女性朋友），不是 ma amie。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 9. 否定 -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">🚫</span>
+      <span class="htxt"><span class="fr">La négation — ne … pas</span><span class="zh">否定句 · 不 / 没有</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">法语否定要用<b>两个词</b>夹住动词：<span class="k">ne</span> + 动词 + <span class="k">pas</span>。像三明治一样把动词包起来。</p>
+      <div class="ex"><div class="f">Je <span class="hl">ne</span> suis <span class="hl">pas</span> français.</div><div class="t">我不是法国人。</div></div>
+      <div class="ex"><div class="f">Elle <span class="hl">n’</span>a <span class="hl">pas</span> de voiture.</div><div class="t">她没有车。（ne 遇元音缩成 n’）</div></div>
+      <div class="ex"><div class="f">Nous <span class="hl">ne</span> parlons <span class="hl">pas</span> anglais.</div><div class="t">我们不说英语。</div></div>
+      <div class="warn">
+        <span class="subttl">⚠️ 容易混淆</span>
+        · <b>ne</b> 在元音前缩成 <b>n’</b>：n’ai pas、n’est pas。<br>
+        · 否定句里的 un/une/des 常变成 <b>de</b>：J’ai un chien → Je n’ai <b>pas de</b> chien。<br>
+        · 口语中 <b>ne 经常被省略</b>：Je sais pas（我不知道）——听得懂就行，但书面要写全。
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 10. 问候 & 常用句 -->
+  <div class="card">
+    <button class="head">
+      <span class="emoji">💬</span>
+      <span class="htxt"><span class="fr">Salutations &amp; phrases utiles</span><span class="zh">问候语 &amp; 生存句子</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="body"><div class="body-inner">
+      <p class="lead">把上面学的拼起来，这些是到了法国立刻能用的句子。</p>
+      <div class="ex"><div class="f">Bonjour ! / Salut !</div><div class="t">你好！（Salut 更随意）</div></div>
+      <div class="ex"><div class="f">Comment vous appelez-vous ? — Je m’appelle Marie.</div><div class="t">您叫什么名字？—— 我叫玛丽。</div></div>
+      <div class="ex"><div class="f">Enchanté(e) !</div><div class="t">很高兴认识你！（女性写 enchantée）</div></div>
+      <div class="ex"><div class="f">S’il vous plaît. / Merci beaucoup. / De rien.</div><div class="t">请。/ 非常感谢。/ 不客气。</div></div>
+      <div class="ex"><div class="f">Je ne comprends pas. Vous pouvez répéter ?</div><div class="t">我没听懂，您能再说一遍吗？</div></div>
+      <div class="ex"><div class="f">Au revoir ! / À bientôt !</div><div class="t">再见！/ 回头见！</div></div>
+      <div class="warn">
+        <span class="subttl">💡 小贴士</span>
+        进店、问路、打招呼<b>先说 Bonjour</b> 是法国的礼貌铁律，不说会显得很没礼貌哦。
+      </div>
+    </div></div>
+  </div>
+
+  <footer>
+    <span class="fl">Bleu · Blanc · Rouge</span><br>
+    Bon courage ! 加油，你已经会说好几句法语了 🇫🇷
+  </footer>
+
+</div>
+
+<script>
+  // 点击展开 / 收起
+  document.querySelectorAll('.card > button.head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var card = btn.parentElement;
+      var body = card.querySelector('.body');
+      var open = card.classList.toggle('open');
+      body.style.maxHeight = open ? (body.scrollHeight + 40) + 'px' : '0px';
+    });
+  });
+
+  function setAll(open){
+    document.querySelectorAll('.card').forEach(function(card){
+      var body = card.querySelector('.body');
+      card.classList.toggle('open', open);
+      body.style.maxHeight = open ? (body.scrollHeight + 40) + 'px' : '0px';
+    });
+  }
+  document.getElementById('openAll').addEventListener('click', function(){ setAll(true); });
+  document.getElementById('closeAll').addEventListener('click', function(){ setAll(false); });
+
+  // 展开动画结束后放开高度限制，避免内容被裁剪（如窗口缩放）
+  document.querySelectorAll('.body').forEach(function(body){
+    body.addEventListener('transitionend', function(){
+      if(body.parentElement.classList.contains('open')){
+        body.style.maxHeight = 'none';
+      }
+    });
+  });
+  window.addEventListener('resize', function(){
+    document.querySelectorAll('.card.open .body').forEach(function(body){
+      body.style.maxHeight = 'none';
+    });
+  });
+</script>
+
